@@ -19,25 +19,17 @@ if str(CURRENT_DIR) not in sys.path:
     sys.path.insert(0, str(CURRENT_DIR))
 
 from config import API_HOST, API_PORT, MODEL_DIR, MODEL_NAME, MODEL_VERSION
+from feature_engineering import (
+    FEATURE_COLUMNS,
+    build_delay_feature_frame,
+    validate_model_feature_compatibility,
+)
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 logger = logging.getLogger("marketlens.api")
-
-FEATURE_COLUMNS = [
-    "price",
-    "freight_value",
-    "product_weight_g",
-    "product_length_cm",
-    "product_height_cm",
-    "product_width_cm",
-    "customer_state_enc",
-    "seller_state_enc",
-    "purchase_month",
-    "purchase_dow",
-]
 
 NUMERIC_CONSTRAINTS = {
     "price": {"type": (int, float), "min": 0.01, "max": 50000.0, "description": "Item price in Brazilian Real (BRL, R$)"},
@@ -78,6 +70,13 @@ class ModelRegistry:
             self.model = joblib.load(model_path)
             self.le_cust = joblib.load(cust_path)
             self.le_sell = joblib.load(sell_path)
+            validate_model_feature_compatibility(self.model)
+            if not callable(getattr(self.model, "predict", None)):
+                raise ValueError("The loaded model does not provide predict().")
+            if not callable(getattr(self.model, "predict_proba", None)):
+                raise ValueError("The loaded model does not provide predict_proba().")
+            if not {0, 1}.issubset(set(self.model.classes_)):
+                raise ValueError("The loaded model must expose on-time and delayed classes.")
 
             if meta_path.exists():
                 with open(meta_path, "r", encoding="utf-8") as f:
@@ -253,24 +252,23 @@ def create_app(model_dir: Path = MODEL_DIR) -> Flask:
             }), 400
 
         try:
-            c_enc = int(reg.le_cust.transform([cleaned["customer_state"]])[0])
-            s_enc = int(reg.le_sell.transform([cleaned["seller_state"]])[0])
-
-            feature_df = pd.DataFrame([{
+            feature_df = build_delay_feature_frame(pd.DataFrame([{
                 "price": cleaned["price"],
                 "freight_value": cleaned["freight_value"],
                 "product_weight_g": cleaned["product_weight_g"],
                 "product_length_cm": cleaned["product_length_cm"],
                 "product_height_cm": cleaned["product_height_cm"],
                 "product_width_cm": cleaned["product_width_cm"],
-                "customer_state_enc": c_enc,
-                "seller_state_enc": s_enc,
+                "customer_state": cleaned["customer_state"],
+                "seller_state": cleaned["seller_state"],
                 "purchase_month": cleaned["purchase_month"],
                 "purchase_dow": cleaned["purchase_dow"],
-            }])[FEATURE_COLUMNS]
+            }]), reg.le_cust, reg.le_sell)
 
             pred_class = int(reg.model.predict(feature_df)[0])
-            delay_prob = float(reg.model.predict_proba(feature_df)[0][1])
+            classes = list(reg.model.classes_)
+            delayed_index = classes.index(1)
+            delay_prob = float(reg.model.predict_proba(feature_df)[0][delayed_index])
 
             risk_level = (
                 "High Risk" if delay_prob >= 0.50
