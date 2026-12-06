@@ -1,0 +1,110 @@
+{
+  "accuracy": 0.8380783726104527,
+  "delayed_class": 1,
+  "delayed_class_metrics": {
+    "precision": 0.22824791418355184,
+    "recall": 0.4397244546498278,
+    "f1": 0.3005100039231071
+  },
+  "roc_auc": 0.7399261953933004,
+  "classification_report": {
+    "On Time": {
+      "precision": 0.9477152193710826,
+      "recall": 0.8722942655687589,
+      "f1-score": 0.9084420252644552,
+      "support": 20281.0
+    },
+    "Delayed": {
+      "precision": 0.22824791418355184,
+      "recall": 0.4397244546498278,
+      "f1-score": 0.3005100039231071,
+      "support": 1742.0
+    },
+    "accuracy": 0.8380783726104527,
+    "macro avg": {
+      "precision": 0.5879815667773172,
+      "recall": 0.6560093601092933,
+      "f1-score": 0.6044760145937811,
+      "support": 22023.0
+    },
+    "weighted avg": {
+      "precision": 0.8908059860406246,
+      "recall": 0.8380783726104527,
+      "f1-score": 0.8603551351415551,
+      "support": 22023.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      17691,
+      2590
+    ],
+    [
+      976,
+      766
+    ]
+  ],
+  "split": {
+    "train": {
+      "rows": 88166,
+      "unique_orders": 77176,
+      "target_distribution": {
+        "rows": {
+          "on_time": 81194,
+          "delayed": 6972
+        },
+        "row_proportions": {
+          "on_time": 0.9209218973300365,
+          "delayed": 0.07907810266996348
+        },
+        "unique_orders_by_class": {
+          "on_time": 70899,
+          "delayed": 6277
+        }
+      }
+    },
+    "test": {
+      "rows": 22023,
+      "unique_orders": 19294,
+      "target_distribution": {
+        "rows": {
+          "on_time": 20281,
+          "delayed": 1742
+        },
+        "row_proportions": {
+          "on_time": 0.9209008763565364,
+          "delayed": 0.07909912364346365
+        },
+        "unique_orders_by_class": {
+          "on_time": 17745,
+          "delayed": 1549
+        }
+      }
+    }
+  },
+  "split_strategy": "Fixed-seed GroupShuffleSplit candidate draws; selected by holdout size and target-proportion error, with order_id held intact.",
+  "random_seed": 42,
+  "test_size_target": 0.2,
+  "feature_columns": [
+    "price",
+    "freight_value",
+    "product_weight_g",
+    "product_length_cm",
+    "product_height_cm",
+    "product_width_cm",
+    "customer_state_enc",
+    "seller_state_enc",
+    "purchase_month",
+    "purchase_dow"
+  ],
+  "historical_reference": {
+    "metrics": {
+      "roc_auc": 0.7639,
+      "accuracy": 0.8513,
+      "delayed_precision": 0.2617,
+      "delayed_recall": 0.4836
+    },
+    "methodology": "Historical values came from the legacy row-wise stratified split. They are not directly comparable with this order-grouped holdout."
+  },
+  "evaluation_timestamp_utc": "2026-12-06T06:20:52.145036+00:00"
+}
