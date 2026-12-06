@@ -1,0 +1,81 @@
+{
+  "manifest_version": 1,
+  "artifacts": {
+    "model": {
+      "filename": "sentiment_model.pkl",
+      "sha256": "bfa377ffe7deb08e9bd711fc50fe951a3a1a3046381d7b0ebce944e139d39b4d"
+    },
+    "vectorizer": {
+      "filename": "tfidf_vectorizer.pkl",
+      "sha256": "73ca12358ba160491c6bf1cc1db83e832cb757bd35c60bd736ac3047a6e99473"
+    }
+  },
+  "vocabulary_sha256": "17350373f15c17493f711802e0a377d0b4549e009e34e84e3985f2680607313d",
+  "feature_dimensions": {
+    "classifier_input": 5000,
+    "vectorizer_output": 5000
+  },
+  "class_labels": [
+    "Negative",
+    "Neutral",
+    "Positive"
+  ],
+  "training_configuration": {
+    "classifier": {
+      "C": 1.0,
+      "class_weight": "balanced",
+      "dual": false,
+      "fit_intercept": true,
+      "intercept_scaling": 1,
+      "l1_ratio": 0.0,
+      "max_iter": 1000,
+      "n_jobs": null,
+      "penalty": "deprecated",
+      "random_state": null,
+      "solver": "lbfgs",
+      "tol": 0.0001,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "vectorizer": {
+      "analyzer": "word",
+      "binary": false,
+      "decode_error": "strict",
+      "dtype": "numpy.float64",
+      "encoding": "utf-8",
+      "input": "content",
+      "lowercase": true,
+      "max_df": 1.0,
+      "max_features": 5000,
+      "min_df": 1,
+      "ngram_range": [
+        1,
+        1
+      ],
+      "norm": "l2",
+      "preprocessor": null,
+      "smooth_idf": true,
+      "stop_words": null,
+      "strip_accents": null,
+      "sublinear_tf": false,
+      "token_pattern": "(?u)\\b\\w\\w+\\b",
+      "tokenizer": null,
+      "use_idf": true,
+      "vocabulary": null
+    },
+    "context": {
+      "bundle_provenance": "Existing production artifacts inspected in place.",
+      "original_training_split": "Unknown; split membership and order-level IDs were not persisted.",
+      "original_training_package_versions": "Unknown; package versions below describe this manifest-generation runtime.",
+      "configuration_source": "Fitted estimator parameters; original run metadata is incomplete."
+    }
+  },
+  "package_versions": {
+    "python": "3.14.7",
+    "joblib": "1.6.0",
+    "numpy": "2.5.3",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1"
+  },
+  "package_versions_scope": "Runtime observed when this manifest was generated; original training versions are only confirmed when separately recorded in context."
+}
