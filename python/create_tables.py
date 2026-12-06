@@ -22,11 +22,15 @@ def apply_schema():
 
     engine = get_db_engine()
     
-    print("[DDL] Executing schema.sql on marketlens database...")
+    print("[DDL] Safely creating missing tables and indexes on the marketlens database...")
+    print(
+        "[INFO] Existing structures are left unchanged. "
+        "Apply an explicit migration if schema changes are required."
+    )
     with engine.begin() as conn:
         conn.execute(text(schema_sql))
     
-    print("[SUCCESS] All 9 tables and indexes created successfully in PostgreSQL!")
+    print("[SUCCESS] Safe schema bootstrap completed.")
 
 
 if __name__ == "__main__":
