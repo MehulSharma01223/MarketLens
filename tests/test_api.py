@@ -2,15 +2,11 @@
 Automated unit and integration tests for the MarketLens REST API (7 test functions).
 """
 
-import sys
-from pathlib import Path
-
 import pytest
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(PROJECT_ROOT / "python"))
-
-from api import create_app  # noqa: E402  # type: ignore
+from python import api
+from python.api import create_app
+from python.feature_engineering import FEATURE_COLUMNS
 
 @pytest.fixture
 def client():
@@ -69,6 +65,39 @@ def test_predict_valid_request(client):
     assert data["currency"] == "BRL (R$)"
     assert "R$" in data["interpretation"]
     assert "model_version" in data
+
+
+def test_predict_uses_shared_ordered_feature_builder(monkeypatch, client):
+    observed_features = []
+    original_builder = api.build_delay_feature_frame
+
+    def observe_builder(frame, customer_encoder, seller_encoder):
+        features = original_builder(frame, customer_encoder, seller_encoder)
+        observed_features.append(features)
+        return features
+
+    monkeypatch.setattr(api, "build_delay_feature_frame", observe_builder)
+    payload = {
+        "price": 120.0,
+        "freight_value": 25.0,
+        "product_weight_g": 1200.0,
+        "product_length_cm": 35.0,
+        "product_height_cm": 15.0,
+        "product_width_cm": 25.0,
+        "customer_state": "SP",
+        "seller_state": "SP",
+        "purchase_month": 6,
+        "purchase_dow": 2,
+    }
+
+    response = client.post("/predict", json=payload)
+
+    assert response.status_code == 200
+    assert len(observed_features) == 1
+    assert observed_features[0].columns.tolist() == FEATURE_COLUMNS
+    assert observed_features[0].loc[0, "purchase_dow"] == 2.0
+    assert "order_id" not in observed_features[0]
+    assert "is_delayed" not in observed_features[0]
 
 
 def test_predict_missing_fields(client):
