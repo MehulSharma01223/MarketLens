@@ -3,19 +3,12 @@
 -- Phase 3: Relational Schema DDL
 -- ==============================================================
 
--- Drop existing tables in reverse dependency order
-DROP TABLE IF EXISTS order_reviews CASCADE;
-DROP TABLE IF EXISTS order_payments CASCADE;
-DROP TABLE IF EXISTS order_items CASCADE;
-DROP TABLE IF EXISTS orders CASCADE;
-DROP TABLE IF EXISTS products CASCADE;
-DROP TABLE IF EXISTS product_category_translation CASCADE;
-DROP TABLE IF EXISTS sellers CASCADE;
-DROP TABLE IF EXISTS customers CASCADE;
-DROP TABLE IF EXISTS geolocation CASCADE;
+-- Safe bootstrap only: this creates missing objects and never migrates or
+-- replaces existing ones. Apply reviewed, versioned migrations separately
+-- when an existing table, constraint, or index needs a structural change.
 
 -- 1. Geolocation Lookup Table
-CREATE TABLE geolocation (
+CREATE TABLE IF NOT EXISTS geolocation (
     geolocation_zip_code_prefix VARCHAR(5) PRIMARY KEY,
     geolocation_lat NUMERIC(10, 6),
     geolocation_lng NUMERIC(10, 6),
@@ -24,7 +17,7 @@ CREATE TABLE geolocation (
 );
 
 -- 2. Customers Table
-CREATE TABLE customers (
+CREATE TABLE IF NOT EXISTS customers (
     customer_id VARCHAR(32) PRIMARY KEY,
     customer_unique_id VARCHAR(32) NOT NULL,
     customer_zip_code_prefix VARCHAR(5) NOT NULL,
@@ -33,7 +26,7 @@ CREATE TABLE customers (
 );
 
 -- 3. Sellers Table
-CREATE TABLE sellers (
+CREATE TABLE IF NOT EXISTS sellers (
     seller_id VARCHAR(32) PRIMARY KEY,
     seller_zip_code_prefix VARCHAR(5) NOT NULL,
     seller_city VARCHAR(100),
@@ -41,13 +34,13 @@ CREATE TABLE sellers (
 );
 
 -- 4. Category Translation Table
-CREATE TABLE product_category_translation (
+CREATE TABLE IF NOT EXISTS product_category_translation (
     product_category_name VARCHAR(100) PRIMARY KEY,
     product_category_name_english VARCHAR(100)
 );
 
 -- 5. Products Table
-CREATE TABLE products (
+CREATE TABLE IF NOT EXISTS products (
     product_id VARCHAR(32) PRIMARY KEY,
     product_category_name VARCHAR(100),
     product_name_lenght INT,
@@ -60,7 +53,7 @@ CREATE TABLE products (
 );
 
 -- 6. Orders Table
-CREATE TABLE orders (
+CREATE TABLE IF NOT EXISTS orders (
     order_id VARCHAR(32) PRIMARY KEY,
     customer_id VARCHAR(32) NOT NULL REFERENCES customers(customer_id),
     order_status VARCHAR(20) NOT NULL,
@@ -72,7 +65,7 @@ CREATE TABLE orders (
 );
 
 -- 7. Order Items Table
-CREATE TABLE order_items (
+CREATE TABLE IF NOT EXISTS order_items (
     order_id VARCHAR(32) NOT NULL REFERENCES orders(order_id),
     order_item_id INT NOT NULL,
     product_id VARCHAR(32) NOT NULL REFERENCES products(product_id),
@@ -84,7 +77,7 @@ CREATE TABLE order_items (
 );
 
 -- 8. Order Payments Table
-CREATE TABLE order_payments (
+CREATE TABLE IF NOT EXISTS order_payments (
     order_id VARCHAR(32) NOT NULL REFERENCES orders(order_id),
     payment_sequential INT NOT NULL,
     payment_type VARCHAR(20) NOT NULL,
@@ -94,7 +87,7 @@ CREATE TABLE order_payments (
 );
 
 -- 9. Order Reviews Table
-CREATE TABLE order_reviews (
+CREATE TABLE IF NOT EXISTS order_reviews (
     review_id VARCHAR(32) PRIMARY KEY,
     order_id VARCHAR(32) NOT NULL REFERENCES orders(order_id),
     review_score INT NOT NULL CHECK (review_score BETWEEN 1 AND 5),
@@ -105,9 +98,9 @@ CREATE TABLE order_reviews (
 );
 
 -- Performance Indexes on High-Cardinality Foreign Keys
-CREATE INDEX idx_orders_customer_id ON orders(customer_id);
-CREATE INDEX idx_orders_purchase_timestamp ON orders(order_purchase_timestamp);
-CREATE INDEX idx_order_items_product_id ON order_items(product_id);
-CREATE INDEX idx_order_items_seller_id ON order_items(seller_id);
-CREATE INDEX idx_order_payments_order_id ON order_payments(order_id);
-CREATE INDEX idx_order_reviews_order_id ON order_reviews(order_id);
+CREATE INDEX IF NOT EXISTS idx_orders_customer_id ON orders(customer_id);
+CREATE INDEX IF NOT EXISTS idx_orders_purchase_timestamp ON orders(order_purchase_timestamp);
+CREATE INDEX IF NOT EXISTS idx_order_items_product_id ON order_items(product_id);
+CREATE INDEX IF NOT EXISTS idx_order_items_seller_id ON order_items(seller_id);
+CREATE INDEX IF NOT EXISTS idx_order_payments_order_id ON order_payments(order_id);
+CREATE INDEX IF NOT EXISTS idx_order_reviews_order_id ON order_reviews(order_id);
