@@ -1,0 +1,151 @@
+{
+  "evaluation_timestamp_utc": "2026-12-06T06:43:44.283057+00:00",
+  "dataset_description": "Non-empty order review comments with valid review scores from 1 to 5; review text is not included in this report.",
+  "split_strategy": "Fixed-seed GroupShuffleSplit draws; selected to approximate 80/20 row and class proportions while keeping order_id groups intact.",
+  "random_seed": 42,
+  "class_labels": [
+    "Negative",
+    "Neutral",
+    "Positive"
+  ],
+  "evaluation_configuration": {
+    "test_size_target": 0.2,
+    "split_strategy": "Fixed-seed GroupShuffleSplit draws; selected to approximate 80/20 row and class proportions while keeping order_id groups intact.",
+    "order_grouped": true,
+    "group_column": "order_id",
+    "random_seed": 42
+  },
+  "class_distribution": {
+    "all_valid_reviews": {
+      "Negative": 10758,
+      "Neutral": 3528,
+      "Positive": 26355
+    },
+    "train": {
+      "Negative": 8606,
+      "Neutral": 2825,
+      "Positive": 21082
+    },
+    "test": {
+      "Negative": 2152,
+      "Neutral": 703,
+      "Positive": 5273
+    }
+  },
+  "split": {
+    "strategy": "Fixed-seed GroupShuffleSplit draws; selected to approximate 80/20 row and class proportions while keeping order_id groups intact.",
+    "random_seed": 42,
+    "test_size_target": 0.2,
+    "order_grouped": true,
+    "train_rows": 32513,
+    "test_rows": 8128,
+    "train_unique_orders": 32456,
+    "test_unique_orders": 8114,
+    "order_overlap_count": 0,
+    "class_distribution": {
+      "all": {
+        "Negative": 10758,
+        "Neutral": 3528,
+        "Positive": 26355
+      },
+      "train": {
+        "Negative": 8606,
+        "Neutral": 2825,
+        "Positive": 21082
+      },
+      "test": {
+        "Negative": 2152,
+        "Neutral": 703,
+        "Positive": 5273
+      }
+    }
+  },
+  "metrics": {
+    "accuracy": 0.7762057086614174,
+    "precision_macro": 0.6546440899543153,
+    "recall_macro": 0.6859407720349711,
+    "f1_macro": 0.6533299025880237,
+    "per_class": {
+      "Negative": {
+        "precision": 0.7903225806451613,
+        "recall": 0.7741635687732342,
+        "f1": 0.7821596244131456,
+        "support": 2152
+      },
+      "Neutral": {
+        "precision": 0.21641297154202516,
+        "recall": 0.465149359886202,
+        "f1": 0.2953929539295393,
+        "support": 703
+      },
+      "Positive": {
+        "precision": 0.9571967176757596,
+        "recall": 0.818509387445477,
+        "f1": 0.8824371294213862,
+        "support": 5273
+      }
+    },
+    "classification_report": {
+      "Negative": {
+        "precision": 0.7903225806451613,
+        "recall": 0.7741635687732342,
+        "f1-score": 0.7821596244131456,
+        "support": 2152.0
+      },
+      "Neutral": {
+        "precision": 0.21641297154202516,
+        "recall": 0.465149359886202,
+        "f1-score": 0.2953929539295393,
+        "support": 703.0
+      },
+      "Positive": {
+        "precision": 0.9571967176757596,
+        "recall": 0.818509387445477,
+        "f1-score": 0.8824371294213862,
+        "support": 5273.0
+      },
+      "accuracy": 0.7762057086614174,
+      "macro avg": {
+        "precision": 0.6546440899543153,
+        "recall": 0.6859407720349711,
+        "f1-score": 0.6533299025880237,
+        "support": 8128.0
+      },
+      "weighted avg": {
+        "precision": 0.8489432584703139,
+        "recall": 0.7762057086614174,
+        "f1-score": 0.805113157208234,
+        "support": 8128.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        1666,
+        433,
+        53
+      ],
+      [
+        236,
+        327,
+        140
+      ],
+      [
+        206,
+        751,
+        4316
+      ]
+    ]
+  },
+  "model_configuration": {
+    "vectorizer": "TfidfVectorizer",
+    "max_features": 5000,
+    "classifier": "LogisticRegression",
+    "max_iter": 1000,
+    "class_weight": "balanced",
+    "random_state": 42
+  },
+  "limitations": [
+    "Class probabilities are model scores and are not calibrated guarantees of sentiment correctness.",
+    "The grouped holdout is not a temporal evaluation and may not represent future review distributions."
+  ]
+}
